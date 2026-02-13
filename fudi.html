@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>prod release: best decision I ever made</title>
+
+<style>
+
+body{
+    margin:0;
+    background:#f4f6fb;
+    color:#1c1f24;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+.container{
+    max-width:760px;
+    margin:40px auto;
+    padding:24px;
+}
+
+.card{
+    background:#ffffff;
+    padding:28px;
+    border:1px solid #e2e6ee;
+    border-radius:6px;
+}
+
+h1{
+    font-weight:600;
+    letter-spacing:.5px;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    margin-top:14px;
+    border-radius:4px;
+    border:1px solid #d0d7e2;
+    background:#eef2f7;
+    color:#1c1f24;
+    font-size:14px;
+    cursor:pointer;
+    transition:.15s;
+}
+
+button:hover{
+    background:#e3e8f0;
+}
+
+#marryBtn{
+    background:#2f6feb;
+    border:none;
+    color:white;
+}
+
+#marryBtn:hover{
+    background:#1f5fe0;
+}
+
+.progress{
+    height:6px;
+    background:#e6eaf2;
+    border-radius:3px;
+    margin-top:18px;
+    display:none;
+}
+
+.bar{
+    height:100%;
+    width:0%;
+    background:#2da44e;
+    transition:width 2s;
+}
+
+.result{
+    display:none;
+    margin-top:20px;
+    font-size:18px;
+}
+
+#errorScreen{
+    position:fixed;
+    inset:0;
+    background:#ffffff;
+    color:#2da44e;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family: monospace;
+    font-size:16px;
+    z-index:9999;
+}
+
+#secret{
+    opacity:.18;
+    font-size:11px;
+    margin-top:50px;
+}
+
+canvas{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+}
+
+#gameModal, #quizModal{
+display:none;
+position:fixed;
+inset:0;
+background:#f4f6fb;
+z-index:999;
+color:#1c1f24;
+overflow:auto;
+}
+
+/* DARK MODE */
+
+.dark{
+    background:#0a0c10 !important;
+    color:#d6dbe1 !important;
+}
+
+.dark .card{
+    background:#0f131a;
+    border:1px solid #222833;
+}
+
+.dark button{
+    border:1px solid #30363d;
+    background:#161b22;
+    color:#d6dbe1;
+}
+
+.dark button:hover{
+    background:#1c2128;
+}
+
+.dark .progress{
+    background:#1a1f27;
+}
+
+.dark #gameModal,
+.dark #quizModal{
+    background:#0a0c10;
+    color:#d6dbe1;
+}
+
+.dark #errorScreen{
+    background:#000;
+    color:#33ff88;
+}
+
+
+</style>
+</head>
+
+<body>
+<button onclick="toggleTheme()" 
+style="
+position:fixed;
+top:18px;
+right:18px;
+z-index:99999;
+width:auto;
+padding:8px 12px;
+font-size:12px;
+border-radius:20px;">
+🌙 dark mode
+</button>
+
+<div id="errorScreen">
+ERROR: Valentine module missing...<br>
+Running recovery script...
+</div>
+
+<canvas id="confetti"></canvas>
+
+<div class="container" id="main" style="display:none;">
+<div class="card">
+
+<h1>Release Notes</h1>
+
+<b>Product:</b> Pisigiller<br>
+<b>Version:</b> Marriage 4.7.28 LTS<br>
+<b>Release Date:</b> May, 2019<br>
+<b>Compatibility:</b> Runs perfectly on good times and bad times
+
+<h3>New Features</h3>
+- Unlimited support<br>
+- Auto-hug response system<br>
+- Background happiness service<br>
+- Co-op life mode enabled<br>
+
+<h3>Bug Fixes</h3>
+- Fixed random bad moods<br>
+- Reduced overthinking<br>
+- Improved patience engine<br>
+
+<h3>Known Issues</h3>
+- Still can't get enough of you<br>
+- Highly addictive human detected<br>
+
+<h3>Breaking Change</h3>
+Single life is deprecated.<br><br>
+✔ Husband successfully validated.
+
+<button onclick="runTest()">Run Love Test</button>
+
+<div class="progress" id="progress">
+<div class="bar" id="bar"></div>
+</div>
+
+<div class="result" id="result"></div>
+
+<button id="marryBtn" onclick="confettiExplosion()">
+Install Update: Marry Me Again
+</button>
+
+<button onclick="startGame()">Play Co-op Mode</button>
+
+<button onclick="startQuiz()">Run Wife Benchmark</button>
+
+<p id="secret">Build: wife.patch.∞</p>
+
+<p style="opacity:.35;font-size:11px;margin-top:40px;">
+compiled with unreasonable love
+</p>
+
+</div>
+</div>
+
+
+<!-- GAME -->
+<div id="gameModal">
+<canvas id="gameCanvas"></canvas>
+<div id="score" style="position:absolute;top:20px;left:20px;font-size:20px;">
+Score: 0
+</div>
+</div>
+
+
+<!-- QUIZ -->
+<div id="quizModal" style="padding:20px;">
+<h2>Wife Knowledge Benchmark</h2>
+<p>Passing score required for continued husband access.</p>
+<div id="quiz"></div>
+
+<button onclick="submitQuiz()">Submit Answers</button>
+</div>
+
+
+
+<script>
+
+// fake boot screen
+setTimeout(()=>{
+document.getElementById("errorScreen").style.display="none";
+document.getElementById("main").style.display="block";
+},1400);
+
+
+
+/* LOVE TEST */
+function runTest(){
+
+document.getElementById("progress").style.display="block";
+
+setTimeout(()=>{
+document.getElementById("bar").style.width="100%";
+},100);
+
+setTimeout(()=>{
+document.getElementById("result").style.display="block";
+document.getElementById("result").innerHTML=
+"Compatibility Score: 99.999999%<br><br>Because nothing can be perfect ;)<br><br>Deployment scheduled for: Lifetime";
+
+document.getElementById("marryBtn").style.display="block";
+
+},2200);
+}
+
+
+
+/* EASTER EGG */
+let taps = 0;
+
+document.getElementById("secret").onclick = function(){
+taps++;
+if(taps === 5){
+alert("SECRET UNLOCKED\n\nAchievement earned:\nMarried the best woman alive.");
+}
+}
+
+
+
+/* CONFETTI */
+const confCanvas = document.getElementById("confetti");
+const ctx = confCanvas.getContext("2d");
+
+confCanvas.width = window.innerWidth;
+confCanvas.height = window.innerHeight;
+
+let pieces = [];
+
+function confettiExplosion(){
+
+alert("Choice locked: YES");
+
+for(let i=0;i<160;i++){
+pieces.push({
+x: Math.random()*confCanvas.width,
+y: -20,
+size: Math.random()*8+4,
+speed: Math.random()*3+2
+});
+}
+
+animateConfetti();
+}
+
+function animateConfetti(){
+
+ctx.clearRect(0,0,confCanvas.width,confCanvas.height);
+
+pieces.forEach(p=>{
+ctx.fillStyle = `hsl(${Math.random()*360},100%,70%)`;
+ctx.fillRect(p.x,p.y,p.size,p.size);
+p.y += p.speed;
+});
+
+requestAnimationFrame(animateConfetti);
+}
+
+
+
+/* MINI GAME */
+let canvas = document.getElementById("gameCanvas");
+let gctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let hearts = [];
+let basket = {x:150, width:90};
+let score = 0;
+let gameRunning = false;
+
+function startGame(){
+
+document.getElementById("gameModal").style.display="block";
+
+hearts=[];
+score=0;
+gameRunning=true;
+
+setTimeout(endGame,15000);
+
+spawnHearts();
+animateGame();
+}
+
+window.addEventListener("mousemove", e=>{
+basket.x = e.clientX - basket.width/2;
+});
+
+window.addEventListener("touchmove", e=>{
+basket.x = e.touches[0].clientX - basket.width/2;
+});
+
+function spawnHearts(){
+
+if(!gameRunning) return;
+
+hearts.push({
+x: Math.random()*canvas.width,
+y:-20,
+speed:Math.random()*3+2
+});
+
+setTimeout(spawnHearts,500);
+}
+
+function animateGame(){
+
+if(!gameRunning) return;
+
+gctx.clearRect(0,0,canvas.width,canvas.height);
+
+gctx.fillStyle="#2ea043";
+gctx.fillRect(basket.x,canvas.height-40,basket.width,20);
+
+gctx.font="20px Arial";
+
+hearts.forEach((h,index)=>{
+
+gctx.fillText("♥",h.x,h.y);
+
+h.y += h.speed;
+
+if(
+h.y > canvas.height-50 &&
+h.x > basket.x &&
+h.x < basket.x + basket.width
+){
+hearts.splice(index,1);
+score++;
+document.getElementById("score").innerText="Score: "+score;
+}
+
+if(h.y > canvas.height){
+hearts.splice(index,1);
+}
+
+});
+
+requestAnimationFrame(animateGame);
+}
+
+
+
+/* END GAME */
+function endGame(){
+
+gameRunning=false;
+
+let message="";
+
+if(score < 6){
+message="Are you even trying?";
+}
+else if(score < 16){
+message="Solid performance. Husband material confirmed.";
+}
+else{
+message="GREAT REFLEXES. Definitely marrying you again.";
+}
+
+alert("Game Over!\nScore: "+score+"\n\n"+message);
+
+document.getElementById("gameModal").style.display="none";
+}
+
+
+
+/* QUIZ */
+
+const questions = [
+
+{
+q:"What is my main role in your life?",
+options:["Fisi","Copilot","Bedmate","Emritink"],
+answer:3
+},
+{
+q:"My favorite activity?",
+options:["Watching something together","Ordering our favorite foods","Vacation with you","E hefsi!"],
+answer:3
+},
+{
+q:"What makes me feel safest?",
+options:["Your hugs","Your smile","Laughing together","E hefsi"],
+answer:3
+},
+{
+q:"My relationship expectation?",
+options:["Be perfect","Be rich","Only my fudi","Be emotionally available"],
+answer:2
+},
+{
+q:"Biggest wife feature?",
+options:["Making life easiser (bi kere de!)","Laughing together","Charging station","Legendary combo pack"],
+answer:3
+}
+
+];
+
+function startQuiz(){
+
+document.getElementById("quizModal").style.display="block";
+
+let html="";
+
+questions.forEach((item,index)=>{
+
+html+=`<div style="margin-top:25px;">
+<p>${index+1}. ${item.q}</p>`;
+
+item.options.forEach((opt,i)=>{
+html+=`
+<label style="display:block;margin:6px 0;">
+<input type="radio" name="q${index}" value="${i}">
+${opt}
+</label>`;
+});
+
+html+="</div>";
+
+});
+
+document.getElementById("quiz").innerHTML=html;
+}
+
+
+function submitQuiz(){
+
+let score=0;
+
+questions.forEach((q,index)=>{
+let selected=document.querySelector(`input[name="q${index}"]:checked`);
+if(selected && Number(selected.value)===q.answer){
+score++;
+}
+});
+
+let message="";
+
+if(score<=2){
+message="CRITICAL ALERT — Immediate wife attention required.";
+}
+else if(score<=4){
+message="System stable — Optimization recommended.";
+}
+else{
+message="PERFECT SCORE — Access to wife granted for lifetime.";
+}
+
+setTimeout(()=>{
+
+let chooseAgain = confirm(
+`Score: ${score}/5\n\n${message}\n\nFINAL QUESTION:\nWould you choose me again?`
+);
+
+if(chooseAgain){
+
+setTimeout(()=>{
+alert("Choice locked. Best decision of your life.");
+},300);
+
+}else{
+
+setTimeout(()=>{
+alert("Incorrect input detected.\nOnly valid answer is YES.\nRetrying automatically...");
+},300);
+
+}
+
+document.getElementById("quizModal").style.display="none";
+
+},200);
+
+}
+
+function toggleTheme(){
+
+document.body.classList.toggle("dark");
+
+const btn = document.querySelector("body > button");
+
+if(document.body.classList.contains("dark")){
+    btn.innerText="☀️ light mode";
+}else{
+    btn.innerText="🌙 dark mode";
+}
+
+}
+</script>
+
+</body>
+</html>
